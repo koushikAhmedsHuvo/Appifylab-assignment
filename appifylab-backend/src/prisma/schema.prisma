@@ -1,0 +1,186 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+//////////////////////////////////////////////////////
+// ENUMS
+//////////////////////////////////////////////////////
+
+enum Visibility {
+  PUBLIC
+  PRIVATE
+}
+
+enum LikeTargetType {
+  POST
+  COMMENT
+}
+
+enum ReactionType {
+  LIKE
+  LOVE
+  CARE
+  HAHA
+  WOW
+  SAD
+  ANGRY
+}
+
+enum MediaStatus {
+  PENDING
+  READY
+  FAILED
+}
+
+//////////////////////////////////////////////////////
+// USER
+//////////////////////////////////////////////////////
+
+model User {
+  id        String   @id @default(uuid())
+  firstName String
+  lastName  String
+  email     String   @unique
+  password  String
+  createdAt DateTime @default(now())
+
+  // Relations
+  posts    Post[]
+  comments Comment[]
+  likes    Like[]
+  media    Media[]
+
+  @@index([email])
+}
+
+//////////////////////////////////////////////////////
+// MEDIA
+//////////////////////////////////////////////////////
+
+model Media {
+  id        String      @id @default(uuid())
+  ownerId   String
+  publicId  String      @unique
+  secureUrl String?
+  format    String?
+  bytes     Int?
+  width     Int?
+  height    Int?
+  status    MediaStatus @default(PENDING)
+  purpose   String?
+  createdAt DateTime    @default(now())
+  updatedAt DateTime    @updatedAt
+
+  owner User @relation(fields: [ownerId], references: [id])
+
+  @@index([ownerId])
+  @@index([status])
+  @@index([createdAt])
+}
+
+//////////////////////////////////////////////////////
+// POST
+//////////////////////////////////////////////////////
+
+model Post {
+  id            String     @id @default(uuid())
+  content       String
+  imageUrl      String?
+  visibility    Visibility @default(PUBLIC)
+  authorId      String
+  reactionCount Int        @default(0)
+  commentCount  Int        @default(0)
+  shareCount    Int        @default(0)
+  createdAt     DateTime   @default(now())
+
+  // Relations
+  author   User      @relation(fields: [authorId], references: [id])
+  comments Comment[]
+
+  @@index([authorId])
+  @@index([createdAt])
+  @@index([visibility, createdAt(sort: Desc)])
+  @@index([authorId, visibility, createdAt(sort: Desc)])
+}
+
+//////////////////////////////////////////////////////
+// COMMENT (Supports Reply via parentId)
+//////////////////////////////////////////////////////
+
+model Comment {
+  id        String   @id @default(uuid())
+  content   String
+  postId    String
+  authorId  String
+  parentId  String? // for replies
+  createdAt DateTime @default(now())
+
+  // Relations
+  post   Post @relation(fields: [postId], references: [id])
+  author User @relation(fields: [authorId], references: [id])
+
+  // Self relation for replies
+  parent  Comment?  @relation("CommentToReply", fields: [parentId], references: [id])
+  replies Comment[] @relation("CommentToReply")
+
+  @@index([postId])
+  @@index([postId, createdAt])
+  @@index([authorId])
+  @@index([parentId])
+  @@index([createdAt])
+}
+
+//////////////////////////////////////////////////////
+// LIKE (Generic)
+//////////////////////////////////////////////////////
+
+model Like {
+  id           String         @id @default(uuid())
+  userId       String
+  targetId     String
+  targetType   LikeTargetType
+  reactionType ReactionType   @default(LIKE)
+  createdAt    DateTime       @default(now())
+
+  // Relations
+  user User @relation(fields: [userId], references: [id])
+
+  // NOTE:
+  // No direct relation to Post/Comment to keep it generic & scalable
+
+  @@unique([userId, targetId, targetType])
+  @@index([targetId, targetType, reactionType])
+  @@index([targetId, targetType])
+  @@index([targetType, targetId])
+  @@index([userId])
+}
+
+//////////////////////////////////////////////////////
+// OPTIONAL (Future Scaling)
+//////////////////////////////////////////////////////
+
+// For feed optimization (optional later)
+model FeedCache {
+  id        String   @id @default(uuid())
+  userId    String
+  postId    String
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+  @@index([postId])
+}
+
+// For tracking views (optional)
+model PostView {
+  id        String   @id @default(uuid())
+  userId    String?
+  postId    String
+  createdAt DateTime @default(now())
+
+  @@index([postId])
+}

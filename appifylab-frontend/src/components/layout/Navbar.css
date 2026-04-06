@@ -1,0 +1,43 @@
+._header_nav_profile ._react_profile_dropdown {
+  padding: 16px;
+}
+
+._header_nav_profile ._react_profile_dropdown hr {
+  margin: 16px 0;
+}
+
+._header_nav_profile ._react_profile_dropdown ._nav_dropdown_list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+._header_nav_profile
+  ._react_profile_dropdown
+  ._nav_dropdown_list_item:last-child {
+  margin-bottom: 0;
+}
+
+._header_nav_profile ._react_profile_dropdown ._nav_dropdown_link {
+  text-decoration: none;
+}
+
+._header_nav_profile ._react_profile_dropdown ._nav_drop_info {
+  display: flex;
+  align-items: center;
+}
+
+._header_nav_profile ._react_profile_dropdown ._nav_drop_img {
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+._header_nav_profile ._react_profile_dropdown ._react_nav_drop_btn_icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  margin: 0;
+  line-height: 1;
+  flex: 0 0 auto;
+}
