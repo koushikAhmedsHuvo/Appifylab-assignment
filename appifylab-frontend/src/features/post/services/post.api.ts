@@ -8,7 +8,8 @@ import type { SerializedError } from "@reduxjs/toolkit";
 import { clearAuthSession } from "../../auth/services/auth.service";
 
 const API_BASE_URL =
-  import.meta.env.VITE_API_BASE_URL ?? "http://localhost:8080";
+  import.meta.env.VITE_API_BASE_URL ??
+  "https://appifylab-assignment-aw2s.vercel.app";
 
 export interface CreatePostPayload {
   content: string;
