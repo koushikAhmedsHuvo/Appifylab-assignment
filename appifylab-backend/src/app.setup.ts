@@ -13,13 +13,45 @@ export function configureApplication(app: INestApplication): void {
     .map((origin) => origin.trim())
     .filter((origin) => origin.length > 0);
 
+  const normalizeOrigin = (origin: string): string =>
+    origin.trim().replace(/\/+$/, '').toLowerCase();
+
+  const normalizedAllowedOrigins = new Set(
+    allowedOrigins.map((origin) => normalizeOrigin(origin)),
+  );
+
+  const allowVercelPreview =
+    (process.env.ALLOW_VERCEL_PREVIEW ?? 'false').toLowerCase() === 'true';
+
   app.use(helmet());
   app.use(cookieParser());
   app.use(json({ limit: '1mb' }));
   app.use(urlencoded({ extended: true, limit: '1mb' }));
 
   app.enableCors({
-    origin: allowedOrigins,
+    origin: (
+      origin: string | undefined,
+      callback: (err: Error | null, allow?: boolean) => void,
+    ) => {
+      // Allow non-browser and same-origin requests without an Origin header.
+      if (!origin) {
+        callback(null, true);
+        return;
+      }
+
+      const normalizedOrigin = normalizeOrigin(origin);
+      if (normalizedAllowedOrigins.has(normalizedOrigin)) {
+        callback(null, true);
+        return;
+      }
+
+      if (allowVercelPreview && normalizedOrigin.endsWith('.vercel.app')) {
+        callback(null, true);
+        return;
+      }
+
+      callback(new Error(`Origin ${origin} is not allowed by CORS`), false);
+    },
     credentials: true,
     methods: ['GET', 'HEAD', 'PUT', 'PATCH', 'POST', 'DELETE', 'OPTIONS'],
     allowedHeaders: ['Content-Type', 'Authorization', 'X-Requested-With'],
