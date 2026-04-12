@@ -7,21 +7,28 @@ import { HttpExceptionFilter } from './common/filters/http-exception.filter';
 
 export function configureApplication(app: INestApplication): void {
   const allowedOrigins = (
-    process.env.CORS_ORIGIN ?? 'https://appifylab-assignment.vercel.app'
+    process.env.CORS_ORIGIN ??
+    'https://appifylab-assignment.vercel.app,http://localhost:3000,http://localhost:5173'
   )
     .split(',')
     .map((origin) => origin.trim())
     .filter((origin) => origin.length > 0);
 
-  const normalizeOrigin = (origin: string): string =>
-    origin.trim().replace(/\/+$/, '').toLowerCase();
+  const normalizeOrigin = (origin: string): string => {
+    const normalized = origin.trim().replace(/\/+$/, '').toLowerCase();
+    try {
+      return new URL(normalized).origin;
+    } catch {
+      return normalized;
+    }
+  };
 
   const normalizedAllowedOrigins = new Set(
     allowedOrigins.map((origin) => normalizeOrigin(origin)),
   );
 
   const allowVercelPreview =
-    (process.env.ALLOW_VERCEL_PREVIEW ?? 'false').toLowerCase() === 'true';
+    (process.env.ALLOW_VERCEL_PREVIEW ?? 'true').toLowerCase() === 'true';
 
   app.use(helmet());
   app.use(cookieParser());
@@ -41,6 +48,11 @@ export function configureApplication(app: INestApplication): void {
 
       const normalizedOrigin = normalizeOrigin(origin);
       if (normalizedAllowedOrigins.has(normalizedOrigin)) {
+        callback(null, true);
+        return;
+      }
+
+      if (/^https?:\/\/localhost(?::\d+)?$/.test(normalizedOrigin)) {
         callback(null, true);
         return;
       }

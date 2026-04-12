@@ -12,7 +12,7 @@ export const validationSchema = Joi.object({
   ALLOW_VERCEL_PREVIEW: Joi.boolean()
     .truthy('true')
     .falsy('false')
-    .default(false),
+    .default(true),
   CLOUDINARY_CLOUD_NAME: Joi.string().optional(),
   CLOUDINARY_API_KEY: Joi.string().optional(),
   CLOUDINARY_API_SECRET: Joi.string().optional(),
