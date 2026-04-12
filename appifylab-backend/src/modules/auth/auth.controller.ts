@@ -42,7 +42,7 @@ export class AuthController {
     return {
       httpOnly: true,
       secure: isProduction,
-      sameSite: 'lax' as const,
+      sameSite: isProduction ? ('none' as const) : ('lax' as const),
       path: '/',
       maxAge: 15 * 60 * 1000,
     };

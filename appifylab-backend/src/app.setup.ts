@@ -30,7 +30,11 @@ export function configureApplication(app: INestApplication): void {
   const allowVercelPreview =
     (process.env.ALLOW_VERCEL_PREVIEW ?? 'true').toLowerCase() === 'true';
 
-  app.use(helmet());
+  app.use(
+    helmet({
+      crossOriginResourcePolicy: { policy: 'cross-origin' },
+    }),
+  );
   app.use(cookieParser());
   app.use(json({ limit: '1mb' }));
   app.use(urlencoded({ extended: true, limit: '1mb' }));

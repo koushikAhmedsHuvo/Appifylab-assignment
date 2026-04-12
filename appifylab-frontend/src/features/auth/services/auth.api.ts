@@ -14,7 +14,7 @@ import { clearAuthSession } from "./auth.service";
 
 const API_BASE_URL =
   import.meta.env.VITE_API_BASE_URL ??
-  "https://appifylab-assignment-aw2s.vercel.app";
+  "https://appifylab-assignment-aw2s-ohpj1z7aa.vercel.app";
 
 type ApiErrorBody = {
   message?: string | string[];
