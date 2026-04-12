@@ -14,7 +14,10 @@ async function getHandler(): Promise<RequestHandler> {
   }
 
   const expressApp = express();
-  const nestApp = await NestFactory.create(AppModule, new ExpressAdapter(expressApp));
+  const nestApp = await NestFactory.create(
+    AppModule,
+    new ExpressAdapter(expressApp),
+  );
 
   configureApplication(nestApp);
   await nestApp.init();
@@ -23,7 +26,10 @@ async function getHandler(): Promise<RequestHandler> {
   return cachedHandler;
 }
 
-export default async function handler(req: Request, res: Response): Promise<void> {
+export default async function handler(
+  req: Request,
+  res: Response,
+): Promise<void> {
   const app = await getHandler();
   await app(req, res);
 }
