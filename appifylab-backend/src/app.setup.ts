@@ -6,7 +6,9 @@ import helmet from 'helmet';
 import { HttpExceptionFilter } from './common/filters/http-exception.filter';
 
 export function configureApplication(app: INestApplication): void {
-  const allowedOrigins = (process.env.CORS_ORIGIN ?? 'http://localhost:5173')
+  const allowedOrigins = (
+    process.env.CORS_ORIGIN ?? 'https://appifylab-assignment.vercel.app'
+  )
     .split(',')
     .map((origin) => origin.trim())
     .filter((origin) => origin.length > 0);
