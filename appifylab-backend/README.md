@@ -61,6 +61,47 @@ $ npm run test:cov
 
 When you're ready to deploy your NestJS application to production, there are some key steps you can take to ensure it runs as efficiently as possible. Check out the [deployment documentation](https://docs.nestjs.com/deployment) for more information.
 
+### Deploy to Vercel
+
+This project is configured for Vercel Serverless Functions using [api/index.ts](api/index.ts) and [vercel.json](vercel.json).
+
+1. Install Vercel CLI (if needed):
+
+```bash
+npm i -g vercel
+```
+
+2. Link and deploy from the project root:
+
+```bash
+vercel
+```
+
+3. For production deployments:
+
+```bash
+vercel --prod
+```
+
+4. Add these required environment variables in Vercel Project Settings:
+
+- `DATABASE_URL`
+- `JWT_SECRET`
+
+5. Add these optional environment variables if your app uses them:
+
+- `CORS_ORIGIN` (comma-separated origins)
+- `JWT_EXPIRES_IN`
+- `CLOUDINARY_CLOUD_NAME`
+- `CLOUDINARY_API_KEY`
+- `CLOUDINARY_API_SECRET`
+- `CLOUDINARY_UPLOAD_FOLDER`
+
+Notes:
+
+- `postinstall` and `vercel-build` scripts generate Prisma Client during deployment.
+- In serverless mode, all routes including Swagger are served through one function endpoint.
+
 If you are looking for a cloud-based platform to deploy your NestJS application, check out [Mau](https://mau.nestjs.com), our official platform for deploying NestJS applications on AWS. Mau makes deployment straightforward and fast, requiring just a few simple steps:
 
 ```bash
