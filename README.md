@@ -7,7 +7,7 @@
    ```bash
    npm install
    ```
-3. Configure environment variables (create/update your `.env` based on project needs).
+3. Copy the backend `.env.example` to `.env` (this checkout already has a local `.env`) and update `DATABASE_URL` with your PostgreSQL credentials. The example JWT secret is a placeholder; use a random secret of at least 16 characters. Do not commit `.env`.
 4. Run Prisma migrations:
    ```bash
    npx prisma migrate dev
@@ -17,14 +17,14 @@
    npm run start:dev
    ```
 
-## Frontend Setup (ApplifyLab-frontend)
+## Frontend Setup (appifylab-frontend)
 
-1. Open a terminal in `ApplifyLab-frontend`.
+1. Open a terminal in `appifylab-frontend`.
 2. Install dependencies:
    ```bash
    npm install
    ```
-3. Configure frontend environment variables if required (for example, API base URL in `.env`).
+3. Copy `.env.example` to `.env`. The default API URL is `http://localhost:8089`.
 4. Start the frontend development server:
    ```bash
    npm run dev
@@ -32,6 +32,6 @@
 
 ## Notes
 
-- Backend runs on its configured port (commonly `http://localhost:3000`).
+- Backend runs on `http://localhost:8089`.
 - Frontend dev server URL is shown in terminal output after `npm run dev`.
-- Make sure frontend API configuration points to the running backend URL.
+- PostgreSQL is required. Image uploads also require Cloudinary credentials in the backend `.env`.
